@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRAHARI — Intelligent FOD Prevention Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --bg-deep:#060A18;--bg-primary:#0A0F1F;--bg-secondary:#111827;
+  --bg-surface:#1A2035;--bg-card:#1E2642;
+  --accent:#D4622B;--accent-light:#E8793F;--accent-glow:rgba(212,98,43,0.12);
+  --teal:#00D9A6;--teal-glow:rgba(0,217,166,0.12);
+  --blue:#3B82F6;--blue-glow:rgba(59,130,246,0.12);
+  --red:#EF4444;--amber:#F59E0B;--green:#10B981;
+  --text-primary:#E8ECF4;--text-secondary:#8892A8;--text-muted:#4B5563;
+  --border:rgba(255,255,255,0.06);--border-light:rgba(255,255,255,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg-deep);color:var(--text-primary);overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+
+/* Navigation */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;background:rgba(6,10,24,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-weight:800;font-size:18px;color:var(--accent);letter-spacing:1px;}
+.nav-logo span{color:var(--text-muted);font-weight:400;font-size:12px;margin-left:8px;}
+.nav-links{display:flex;gap:1.5rem;align-items:center;}
+.nav-links a{font-size:13px;color:var(--text-secondary);transition:color 0.2s;}
+.nav-links a:hover{color:var(--accent-light);}
+.nav-badge{font-size:11px;padding:4px 12px;border-radius:20px;background:var(--accent-glow);border:1px solid rgba(212,98,43,0.2);color:var(--accent-light);}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:80px 2rem 4rem;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(59,130,246,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.03) 1px,transparent 1px);background-size:60px 60px;}
+.hero-glow{position:absolute;width:600px;height:600px;border-radius:50%;filter:blur(120px);opacity:0.08;}
+.hero-glow.g1{top:-200px;left:-100px;background:var(--accent);}
+.hero-glow.g2{bottom:-200px;right:-100px;background:var(--blue);}
+.hero-title{font-size:clamp(72px,12vw,130px);font-weight:900;letter-spacing:-2px;background:linear-gradient(135deg,#E8ECF4 0%,#D4622B 50%,#E8ECF4 100%);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s ease-in-out infinite;text-align:center;line-height:1;}
+@keyframes shimmer{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+.hero-hindi{font-size:clamp(18px,3vw,28px);font-weight:300;color:var(--text-muted);letter-spacing:0.3em;margin-top:0.5rem;text-align:center;}
+.hero-tagline{font-size:clamp(16px,2vw,22px);color:var(--text-secondary);margin-top:1.5rem;text-align:center;max-width:700px;line-height:1.6;}
+.hero-ps{display:inline-flex;align-items:center;gap:8px;margin-top:1.5rem;padding:8px 20px;border-radius:30px;background:var(--bg-surface);border:1px solid var(--border-light);}
+.hero-ps .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse-dot 2s infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.stats-row{display:flex;gap:3rem;margin-top:3rem;flex-wrap:wrap;justify-content:center;}
+.stat{text-align:center;}
+.stat-value{font-size:clamp(28px,4vw,42px);font-weight:800;color:var(--accent);}
+.stat-label{font-size:12px;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:1px;}
+.module-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:4rem;max-width:900px;width:100%;}
+.module-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;cursor:pointer;transition:all 0.3s;}
+.module-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 8px 30px rgba(212,98,43,0.1);}
+.module-card .mc-icon{font-size:24px;margin-bottom:0.75rem;}
+.module-card .mc-title{font-size:13px;font-weight:700;margin-bottom:0.25rem;}
+.module-card .mc-desc{font-size:11px;color:var(--text-muted);line-height:1.4;}
+
+/* Module sections */
+.module-section{padding:6rem 2rem;position:relative;max-width:1200px;margin:0 auto;}
+.module-header{margin-bottom:3rem;}
+.module-num{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:0.5rem;}
+.module-title{font-size:clamp(28px,4vw,42px);font-weight:700;margin-bottom:1rem;}
+.module-subtitle{color:var(--text-secondary);max-width:600px;line-height:1.6;}
+
+/* Helper arrows */
+.helper{animation:helper-float 2s ease-in-out infinite;pointer-events:none;position:absolute;z-index:50;}
+@keyframes helper-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+/* Common interactive elements */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;font-family:'Inter',sans-serif;}
+.btn-primary{background:var(--accent);color:white;}
+.btn-primary:hover{background:var(--accent-light);transform:translateY(-1px);}
+.btn-secondary{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-light);}
+.btn-secondary:hover{border-color:var(--accent);}
+.btn-sm{padding:6px 14px;font-size:11px;}
+
+.card{background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;}
+
+/* === MODULE 1: TOOL TRACKING === */
+#mod-track .track-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+#mod-track .hangar-map{background:var(--bg-primary);border:1px solid var(--border);border-radius:12px;padding:1rem;position:relative;min-height:450px;}
+#mod-track .hangar-map canvas{width:100%;height:100%;border-radius:8px;}
+#mod-track .tool-panel{display:flex;flex-direction:column;gap:1rem;}
+.tool-crib{background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;}
+.tool-crib-title{font-size:13px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.tool-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;margin-bottom:6px;background:var(--bg-card);font-size:12px;cursor:pointer;transition:all 0.2s;border:1px solid transparent;}
+.tool-row:hover{border-color:var(--accent);}
+.tool-row .tool-name{font-weight:600;}
+.tool-row .tool-id{color:var(--text-muted);font-size:10px;}
+.tool-status{padding:3px 10px;border-radius:12px;font-size:10px;font-weight:600;}
+.tool-status.in{background:rgba(16,185,129,0.15);color:var(--green);}
+.tool-status.out{background:rgba(239,68,68,0.15);color:var(--red);}
+.tool-status.aircraft{background:rgba(245,158,11,0.15);color:var(--amber);}
+.checkout-log{background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;flex:1;overflow-y:auto;max-height:220px;}
+.log-entry{font-size:11px;padding:6px 0;border-bottom:1px solid var(--border);color:var(--text-secondary);display:flex;gap:8px;}
+.log-entry .log-time{color:var(--text-muted);min-width:50px;}
+.log-entry .log-action{color:var(--accent);}
+
+/* === MODULE 2: BOUNDARY DETECTION === */
+#mod-detect .detect-layout{display:grid;grid-template-columns:1.2fr 0.8fr;gap:2rem;}
+.camera-feed{background:var(--bg-primary);border:1px solid var(--border);border-radius:12px;position:relative;min-height:400px;overflow:hidden;}
+.camera-feed svg{width:100%;height:100%;}
+.camera-overlay{position:absolute;top:12px;left:12px;display:flex;gap:8px;}
+.cam-badge{padding:4px 10px;border-radius:6px;font-size:10px;font-weight:600;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);}
+.cam-badge.live{color:var(--red);}
+.cam-badge.cam{color:var(--text-secondary);}
+.boundary-status{display:flex;flex-direction:column;gap:1rem;}
+.status-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;}
+.status-card h4{font-size:13px;font-weight:700;margin-bottom:0.75rem;}
+.equation-box{background:var(--bg-card);border-radius:8px;padding:1rem;font-family:monospace;font-size:13px;text-align:center;margin:0.75rem 0;border-left:3px solid var(--accent);}
+.count-display{display:flex;gap:1rem;margin-top:0.75rem;}
+.count-item{flex:1;background:var(--bg-card);border-radius:8px;padding:0.75rem;text-align:center;}
+.count-item .count-val{font-size:24px;font-weight:800;}
+.count-item .count-label{font-size:10px;color:var(--text-muted);margin-top:4px;}
+.clearance-gate{margin-top:1rem;padding:1rem;border-radius:12px;text-align:center;}
+.clearance-gate.blocked{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);}
+.clearance-gate.clear{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);}
+
+/* === MODULE 3: FOD LOCATE === */
+#mod-locate .locate-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+.heatmap-panel{background:var(--bg-primary);border:1px solid var(--border);border-radius:12px;min-height:450px;position:relative;overflow:hidden;}
+.search-panel{display:flex;flex-direction:column;gap:1rem;}
+.search-method{background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:1rem;}
+.search-method:hover{border-color:var(--accent);}
+.search-method.active{border-color:var(--accent);background:var(--bg-card);}
+.sm-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.sm-icon.heatmap{background:rgba(239,68,68,0.15);}
+.sm-icon.xray{background:rgba(59,130,246,0.15);}
+.sm-icon.borescope{background:rgba(0,217,166,0.15);}
+.sm-icon.rfid{background:rgba(245,158,11,0.15);}
+.sm-title{font-size:13px;font-weight:700;}
+.sm-desc{font-size:11px;color:var(--text-muted);margin-top:2px;line-height:1.4;}
+.sm-status{font-size:10px;margin-top:6px;font-weight:600;}
+
+/* === MODULE 4: INTELLIGENCE === */
+#mod-intel .intel-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+.chat-panel{background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;min-height:450px;}
+.chat-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.chat-messages{flex:1;padding:1rem;overflow-y:auto;display:flex;flex-direction:column;gap:0.75rem;}
+.chat-msg{max-width:90%;padding:0.75rem 1rem;border-radius:12px;font-size:12px;line-height:1.5;}
+.chat-msg.user{background:var(--accent);color:white;align-self:flex-end;border-bottom-right-radius:4px;}
+.chat-msg.system{background:var(--bg-card);align-self:flex-start;border-bottom-left-radius:4px;}
+.chat-msg .msg-chart{margin-top:0.75rem;background:var(--bg-surface);border-radius:8px;padding:0.5rem;}
+.chat-msg .alert-card{margin-top:0.5rem;padding:8px 12px;border-radius:8px;font-size:11px;border-left:3px solid;}
+.chat-msg .alert-card.warning{background:rgba(245,158,11,0.1);border-color:var(--amber);color:var(--amber);}
+.chat-msg .alert-card.danger{background:rgba(239,68,68,0.1);border-color:var(--red);color:var(--red);}
+.chat-msg .alert-card.success{background:rgba(16,185,129,0.1);border-color:var(--green);color:var(--green);}
+.chat-input{display:flex;gap:8px;padding:1rem;border-top:1px solid var(--border);}
+.chat-input input{flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text-primary);font-size:12px;font-family:'Inter',sans-serif;}
+.chat-input input:focus{outline:none;border-color:var(--accent);}
+.query-chips{display:flex;gap:6px;padding:0 1rem 0.75rem;flex-wrap:wrap;}
+.query-chip{padding:5px 12px;border-radius:20px;font-size:10px;background:var(--bg-card);border:1px solid var(--border);cursor:pointer;color:var(--text-secondary);transition:all 0.2s;}
+.query-chip:hover{border-color:var(--accent);color:var(--accent);}
+.dashboard-panel{display:flex;flex-direction:column;gap:1rem;}
+.dash-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;}
+.dash-card h4{font-size:12px;font-weight:700;margin-bottom:0.75rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;}
+.risk-meter{height:8px;background:var(--bg-card);border-radius:4px;overflow:hidden;margin-top:8px;}
+.risk-fill{height:100%;border-radius:4px;transition:width 0.5s;}
+.shift-report{font-size:11px;font-family:monospace;background:var(--bg-card);border-radius:8px;padding:1rem;line-height:1.8;white-space:pre-wrap;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg-primary);}
+::-webkit-scrollbar-thumb{background:var(--bg-card);border-radius:3px;}
+
+/* SVG marker defs */
+@media(max-width:768px){
+  .module-cards{grid-template-columns:repeat(2,1fr);}
+  #mod-track .track-layout,#mod-detect .detect-layout,#mod-locate .locate-layout,#mod-intel .intel-layout{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG Defs for arrows -->
+<svg style="position:absolute;width:0;height:0;">
+  <defs>
+    <marker id="arrowH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#D4622B"/>
+    </marker>
+  </defs>
+</svg>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-logo">PRAHARI <span>&#9670; FOD Prevention</span></div>
+  <div class="nav-links">
+    <a href="#mod-track">Track</a>
+    <a href="#mod-detect">Detect</a>
+    <a href="#mod-locate">Locate</a>
+    <a href="#mod-intel">Intelligence</a>
+    <div class="nav-badge">DRISHTI PS-20</div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow g1"></div>
+  <div class="hero-glow g2"></div>
+  <div class="hero-title">PRAHARI</div>
+  <div class="hero-hindi">&#2346;&#2381;&#2352;&#2361;&#2352;&#2368;</div>
+  <div class="hero-tagline">Intelligent Tool &amp; Gauge Tracking System for Aircraft MRO &mdash; Three-Layer FOD Prevention with Multi-Modal AI Locate</div>
+  <div class="hero-ps">
+    <span class="dot"></span>
+    <span style="font-size:12px;color:var(--text-secondary);">DRISHTI Challenge &mdash; PS-20 &mdash; HAL Overhaul Division</span>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-value">$13B</div><div class="stat-label">Global FOD Cost/Year</div></div>
+    <div class="stat"><div class="stat-value">20cm</div><div class="stat-label">UWB Locate Accuracy</div></div>
+    <div class="stat"><div class="stat-value">3</div><div class="stat-label">Defence Layers</div></div>
+    <div class="stat"><div class="stat-value">0</div><div class="stat-label">Cloud Dependency</div></div>
+  </div>
+  <div class="module-cards">
+    <a href="#mod-track" class="module-card"><div class="mc-icon">&#9632;</div><div class="mc-title">Layer 1: Track</div><div class="mc-desc">UWB + RFID + CV real-time tool lifecycle tracking</div></a>
+    <a href="#mod-detect" class="module-card"><div class="mc-icon">&#9670;</div><div class="mc-title">Layer 2: Detect</div><div class="mc-desc">Aircraft boundary monitoring + pre-flight clearance gate</div></a>
+    <a href="#mod-locate" class="module-card"><div class="mc-icon">&#9654;</div><div class="mc-title">Layer 3: Locate</div><div class="mc-desc">Multi-modal AI search — heatmap, X-ray, borescope</div></a>
+    <a href="#mod-intel" class="module-card"><div class="mc-icon">&#9733;</div><div class="mc-title">Intelligence</div><div class="mc-desc">Agentic anomaly detection + predictive FOD risk</div></a>
+  </div>
+</section>
+
+<!-- ============ MODULE 1: TOOL TRACKING ============ -->
+<section class="module-section" id="mod-track">
+  <div class="module-header">
+    <div class="module-num">Layer 1 &mdash; Prevent</div>
+    <div class="module-title">Real-Time Tool Tracking</div>
+    <div class="module-subtitle">Every tool is accounted for at every moment. UWB active tags for large tools, passive RFID for medium tools, weight + CV counting for consumables.</div>
+  </div>
+  <div class="track-layout">
+    <!-- Hangar Map -->
+    <div class="hangar-map">
+      <canvas id="hangarCanvas" width="560" height="430"></canvas>
+      <!-- Helper arrow -->
+      <div class="helper" id="helper-checkout" style="top:10px;right:10px;">
+        <svg width="140" height="70" viewBox="0 0 140 70"><path d="M130,15 Q100,60 40,55" stroke="#D4622B" stroke-width="2" fill="none" stroke-dasharray="4,3" marker-end="url(#arrowH)"/><text x="90" y="12" fill="#D4622B" font-size="11" font-family="Inter">Click a tool</text></svg>
+      </div>
+    </div>
+    <!-- Tool Panel -->
+    <div class="tool-panel">
+      <div class="tool-crib">
+        <div class="tool-crib-title">&#9632; Smart Tool Crib &mdash; Bay 3</div>
+        <div id="toolList"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" id="btnCheckout" onclick="checkoutTool()">&#9654; Check Out Tool</button>
+        <button class="btn btn-secondary" id="btnReturn" onclick="returnTool()">&#9664; Return Tool</button>
+      </div>
+      <div class="checkout-log">
+        <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Activity Log</div>
+        <div id="activityLog"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODULE 2: BOUNDARY DETECTION ============ -->
+<section class="module-section" id="mod-detect">
+  <div class="module-header">
+    <div class="module-num">Layer 2 &mdash; Detect</div>
+    <div class="module-title">Aircraft Boundary Monitoring</div>
+    <div class="module-subtitle">CV cameras at every access point track tool entry/exit. UWB geofence around each aircraft. If tools entered &ne; tools exited, the system knows.</div>
+  </div>
+  <div class="detect-layout">
+    <div class="camera-feed" id="cameraFeed">
+      <svg id="cameraSVG" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+        <!-- Aircraft cross-section with access points -->
+        <rect width="600" height="400" fill="#0A0F1F"/>
+        <!-- Hangar floor -->
+        <line x1="0" y1="340" x2="600" y2="340" stroke="#1A2035" stroke-width="2"/>
+        <text x="30" y="370" fill="#4B5563" font-size="10" font-family="Inter">HANGAR BAY 3</text>
+        <!-- Aircraft fuselage outline -->
+        <ellipse cx="300" cy="220" rx="220" ry="100" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.4"/>
+        <text x="260" y="130" fill="#3B82F6" font-size="10" font-family="Inter" opacity="0.5">AIRCRAFT TS-108</text>
+        <!-- UWB Geofence boundary -->
+        <ellipse cx="300" cy="220" rx="250" ry="120" fill="none" stroke="#D4622B" stroke-width="1" stroke-dasharray="3,3" opacity="0.3"/>
+        <text x="80" y="115" fill="#D4622B" font-size="9" font-family="Inter" opacity="0.5">UWB GEOFENCE</text>
+        <!-- Access points -->
+        <g id="accessPoint1" transform="translate(120,220)">
+          <rect x="-15" y="-20" width="30" height="40" fill="none" stroke="#00D9A6" stroke-width="1.5" rx="3"/>
+          <text x="0" y="32" fill="#00D9A6" font-size="8" font-family="Inter" text-anchor="middle">Panel 47L</text>
+          <circle cx="0" cy="0" r="4" fill="#00D9A6" opacity="0.5" id="ap1Dot"/>
+        </g>
+        <g id="accessPoint2" transform="translate(480,220)">
+          <rect x="-15" y="-20" width="30" height="40" fill="none" stroke="#00D9A6" stroke-width="1.5" rx="3"/>
+          <text x="0" y="32" fill="#00D9A6" font-size="8" font-family="Inter" text-anchor="middle">Panel 12R</text>
+          <circle cx="0" cy="0" r="4" fill="#00D9A6" opacity="0.5"/>
+        </g>
+        <g id="accessPoint3" transform="translate(300,320)">
+          <rect x="-20" y="-12" width="40" height="24" fill="none" stroke="#00D9A6" stroke-width="1.5" rx="3"/>
+          <text x="0" y="26" fill="#00D9A6" font-size="8" font-family="Inter" text-anchor="middle">Belly Hatch</text>
+        </g>
+        <!-- Camera icons -->
+        <g transform="translate(105,180)"><polygon points="0,0 12,6 12,-6" fill="#F59E0B" opacity="0.7"/><text x="15" y="4" fill="#F59E0B" font-size="8" font-family="Inter">CAM-1</text></g>
+        <g transform="translate(483,180)"><polygon points="0,0 -12,6 -12,-6" fill="#F59E0B" opacity="0.7"/><text x="-42" y="4" fill="#F59E0B" font-size="8" font-family="Inter">CAM-2</text></g>
+        <g transform="translate(285,298)"><polygon points="0,0 6,12 -6,12" fill="#F59E0B" opacity="0.7"/><text x="10" y="8" fill="#F59E0B" font-size="8" font-family="Inter">CAM-3</text></g>
+        <!-- Tool detection area (animated) -->
+        <g id="detectionZone" opacity="0">
+          <rect x="90" y="190" width="60" height="60" fill="none" stroke="#EF4444" stroke-width="2" rx="4" stroke-dasharray="4,2"/>
+          <text x="120" y="265" fill="#EF4444" font-size="9" font-family="Inter" text-anchor="middle">TOOL DETECTED</text>
+        </g>
+        <!-- Tool moving indicator -->
+        <g id="movingTool" opacity="0">
+          <circle r="6" fill="#EF4444"/>
+          <circle r="10" fill="none" stroke="#EF4444" stroke-width="1" opacity="0.5"/>
+          <text x="15" y="4" fill="#EF4444" font-size="9" font-family="Inter" font-weight="600" id="movingToolLabel">T-2041</text>
+        </g>
+      </svg>
+      <div class="camera-overlay">
+        <div class="cam-badge live">&#9679; LIVE</div>
+        <div class="cam-badge cam">CAM-1 &mdash; Panel 47L</div>
+      </div>
+    </div>
+    <div class="boundary-status">
+      <div class="status-card">
+        <h4>&#9670; Boundary Equation</h4>
+        <div class="equation-box">Tools IN &minus; Tools OUT = Tools Inside Aircraft</div>
+        <div class="count-display">
+          <div class="count-item"><div class="count-val" id="countIn" style="color:var(--red);">0</div><div class="count-label">Entered</div></div>
+          <div class="count-item"><div class="count-val" id="countOut" style="color:var(--green);">0</div><div class="count-label">Exited</div></div>
+          <div class="count-item"><div class="count-val" id="countInside" style="color:var(--amber);">0</div><div class="count-label">Inside</div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="simToolEnter()">&#9654; Simulate Entry</button>
+        <button class="btn btn-secondary" onclick="simToolExit()">&#9664; Simulate Exit</button>
+      </div>
+      <div class="status-card" id="clearanceCard">
+        <h4>Pre-Flight Clearance Gate</h4>
+        <div class="clearance-gate blocked" id="clearanceGate">
+          <div style="font-size:18px;font-weight:800;" id="clearanceIcon">&#10006;</div>
+          <div style="font-size:12px;margin-top:4px;" id="clearanceText">BLOCKED &mdash; Complete tool accounting required</div>
+        </div>
+        <button class="btn btn-sm btn-secondary" onclick="runClearanceCheck()" style="margin-top:0.75rem;width:100%;justify-content:center;">Run Clearance Check</button>
+      </div>
+      <!-- Helper -->
+      <div class="helper" id="helper-detect" style="top:-20px;right:0;">
+        <svg width="140" height="60" viewBox="0 0 140 60"><path d="M10,50 Q30,10 100,15" stroke="#D4622B" stroke-width="2" fill="none" stroke-dasharray="4,3" marker-end="url(#arrowH)"/><text x="40" y="58" fill="#D4622B" font-size="11" font-family="Inter">Simulate entry</text></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODULE 3: FOD LOCATE ============ -->
+<section class="module-section" id="mod-locate">
+  <div class="module-header">
+    <div class="module-num">Layer 3 &mdash; Locate</div>
+    <div class="module-title">Multi-Modal FOD Search</div>
+    <div class="module-subtitle">When a tool is missing inside the aircraft, PRAHARI orchestrates the optimal search — probability heatmap, AI X-ray, AI borescope, RFID sweep — matched to tool category.</div>
+  </div>
+  <div class="locate-layout">
+    <div class="heatmap-panel" id="heatmapPanel">
+      <canvas id="heatmapCanvas" width="560" height="450"></canvas>
+      <div class="helper" id="helper-locate" style="top:10px;left:10px;">
+        <svg width="160" height="60" viewBox="0 0 160 60"><path d="M10,50 Q40,10 130,20" stroke="#D4622B" stroke-width="2" fill="none" stroke-dasharray="4,3" marker-end="url(#arrowH)"/><text x="40" y="58" fill="#D4622B" font-size="11" font-family="Inter">Start a search</text></svg>
+      </div>
+    </div>
+    <div class="search-panel">
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Missing Tool Alert</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:1rem;">Select a scenario to see the multi-modal search in action</div>
+      <div class="search-method" id="sm-heatmap" onclick="startSearch('heatmap')">
+        <div class="sm-icon heatmap">&#9632;</div>
+        <div><div class="sm-title">Cat E: Drill Bit (1.5mm)</div><div class="sm-desc">Untagged micro consumable dropped near Panel 47L. No electronic tag. Probability heatmap + AI X-ray.</div><div class="sm-status" id="sm-heatmap-status"></div></div>
+      </div>
+      <div class="search-method" id="sm-rfid" onclick="startSearch('rfid')">
+        <div class="sm-icon rfid">&#9670;</div>
+        <div><div class="sm-title">Cat D: Allen Key (8mm)</div><div class="sm-desc">RFID-tagged small tool. Handheld RFID sweep with signal strength gradient guidance.</div><div class="sm-status" id="sm-rfid-status"></div></div>
+      </div>
+      <div class="search-method" id="sm-xray" onclick="startSearch('xray')">
+        <div class="sm-icon xray">&#9654;</div>
+        <div><div class="sm-title">Cat C: Screwdriver (150mm)</div><div class="sm-desc">RFID + BLE dual tracking. UWB narrowing to zone, then RFID fine-locate.</div><div class="sm-status" id="sm-xray-status"></div></div>
+      </div>
+      <div class="search-method" id="sm-borescope" onclick="startSearch('borescope')">
+        <div class="sm-icon borescope">&#9733;</div>
+        <div><div class="sm-title">Cat B: Torque Wrench (350mm)</div><div class="sm-desc">UWB active tag gives 3D position. AR-guided search via Quest headset.</div><div class="sm-status" id="sm-borescope-status"></div></div>
+      </div>
+      <div class="card" id="searchResult" style="display:none;border-color:var(--green);">
+        <div style="font-size:13px;font-weight:700;color:var(--green);">&#10004; Tool Located</div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;" id="searchResultText"></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:8px;" id="searchResultTime"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODULE 4: INTELLIGENCE ============ -->
+<section class="module-section" id="mod-intel">
+  <div class="module-header">
+    <div class="module-num">Intelligence Layer</div>
+    <div class="module-title">Agentic FOD Intelligence</div>
+    <div class="module-subtitle">Natural language queries, predictive FOD risk scoring, anomaly detection, and shift handover automation. The system that gets smarter with every find.</div>
+  </div>
+  <div class="intel-layout">
+    <div class="chat-panel">
+      <div class="chat-header">&#9733; PRAHARI Intelligence Console</div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg system">Welcome to PRAHARI Intelligence. Ask me about tool status, FOD risk, shift reports, or anomalies for any aircraft or bay.</div>
+      </div>
+      <div class="query-chips" id="queryChips">
+        <div class="query-chip" onclick="askQuery(0)">Tool status TS-108</div>
+        <div class="query-chip" onclick="askQuery(1)">FOD risk Bay 3</div>
+        <div class="query-chip" onclick="askQuery(2)">Shift report today</div>
+        <div class="query-chip" onclick="askQuery(3)">Anomaly alerts</div>
+      </div>
+      <div class="chat-input">
+        <input type="text" placeholder="Ask about tools, risk, shifts..." id="chatInputField" onkeydown="if(event.key==='Enter')askQuery(-1)"/>
+        <button class="btn btn-primary btn-sm" onclick="askQuery(-1)">&#9654;</button>
+      </div>
+      <!-- Helper -->
+      <div class="helper" id="helper-intel" style="bottom:80px;left:10px;">
+        <svg width="150" height="60" viewBox="0 0 150 60"><path d="M10,10 Q50,55 130,40" stroke="#D4622B" stroke-width="2" fill="none" stroke-dasharray="4,3" marker-end="url(#arrowH)"/><text x="30" y="10" fill="#D4622B" font-size="11" font-family="Inter">Try a query</text></svg>
+      </div>
+    </div>
+    <div class="dashboard-panel">
+      <div class="dash-card">
+        <h4>FOD Risk Score &mdash; Bay 3</h4>
+        <div style="display:flex;align-items:baseline;gap:8px;">
+          <span style="font-size:32px;font-weight:800;color:var(--amber);" id="riskScore">34</span>
+          <span style="font-size:12px;color:var(--text-muted);">/ 100</span>
+          <span style="font-size:11px;color:var(--amber);margin-left:auto;">MEDIUM</span>
+        </div>
+        <div class="risk-meter"><div class="risk-fill" style="width:34%;background:var(--amber);" id="riskFill"></div></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:8px;">Night shift has 3.2x tool dwell time vs day shift. Training recommendation flagged.</div>
+      </div>
+      <div class="dash-card">
+        <h4>Shift Handover &mdash; Current</h4>
+        <div class="shift-report" id="shiftReport">SHIFT: Day (06:00-14:00)
+Bay 3 | Aircraft TS-108
+Supervisor: Badge #1204
+
+TOOLS:
+  Issued:     47
+  Returned:   45
+  With techs:  2
+  In aircraft:  0 &#10004;
+
+KITS:
+  Issued:    3
+  Complete:  2 &#10004;
+  Pending:   1 &#9888;
+
+STATUS: &#9888; ACTION REQUIRED</div>
+      </div>
+      <div class="dash-card">
+        <h4>Tool Dwell Analytics</h4>
+        <div id="dwellChart"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<div style="text-align:center;padding:4rem 2rem;border-top:1px solid var(--border);">
+  <div style="font-size:24px;font-weight:800;color:var(--accent);">PRAHARI</div>
+  <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Intelligent FOD Prevention Platform &mdash; DRISHTI PS-20 &mdash; DEF Pro Global</div>
+  <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">100% On-Premise &bull; Make in India &bull; Zero Cloud Dependency &bull; Air-Gapped</div>
+</div>
+
+<script>
+// ============ HELPER ARROW SYSTEM ============
+function hideHelper(id){const h=document.getElementById(id);if(h){h.style.transition='opacity 0.5s';h.style.opacity='0';setTimeout(()=>h.style.display='none',500);}}
+
+// ============ MODULE 1: TOOL TRACKING ============
+const tools = [
+  {id:'T-2041',name:'Torque Wrench',cat:'B',status:'in',uwb:true,x:0,y:0,color:'#3B82F6'},
+  {id:'T-1587',name:'Drill Gun',cat:'B',status:'in',uwb:true,x:0,y:0,color:'#8B5CF6'},
+  {id:'S-0892',name:'Screwdriver #5',cat:'C',status:'in',uwb:false,x:0,y:0,color:'#00D9A6'},
+  {id:'W-0344',name:'Box Wrench 14mm',cat:'C',status:'in',uwb:false,x:0,y:0,color:'#F59E0B'},
+  {id:'A-0017',name:'Allen Key Set',cat:'D',status:'in',uwb:false,x:0,y:0,color:'#EF4444'},
+  {id:'P-0223',name:'Pliers (nose)',cat:'C',status:'in',uwb:false,x:0,y:0,color:'#EC4899'},
+  {id:'K-047',name:'Consumable Kit',cat:'E',status:'in',uwb:false,x:0,y:0,color:'#6366F1'},
+  {id:'R-0091',name:'Rivet Gun',cat:'B',status:'in',uwb:true,x:0,y:0,color:'#14B8A6'}
+];
+let selectedTool = 0;
+const logEntries = [];
+
+function renderToolList(){
+  const el=document.getElementById('toolList');
+  el.innerHTML=tools.map((t,i)=>`<div class="tool-row${i===selectedTool?' style="border-color:var(--accent);"':''}" onclick="selectTool(${i})"><div><div class="tool-name">${t.name}</div><div class="tool-id">${t.id} | Cat ${t.cat}</div></div><div class="tool-status ${t.status}">${t.status==='in'?'IN CRIB':t.status==='out'?'CHECKED OUT':'IN AIRCRAFT'}</div></div>`).join('');
+}
+function selectTool(i){selectedTool=i;renderToolList();hideHelper('helper-checkout');}
+function addLog(msg){logEntries.unshift({time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),msg});const el=document.getElementById('activityLog');el.innerHTML=logEntries.slice(0,15).map(l=>`<div class="log-entry"><span class="log-time">${l.time}</span><span>${l.msg}</span></div>`).join('');}
+
+function checkoutTool(){
+  const t=tools[selectedTool];
+  if(t.status!=='in')return;
+  t.status='out';
+  t.x=80+Math.random()*400;t.y=80+Math.random()*300;
+  addLog(`<span class="log-action">CHECK OUT</span> ${t.name} (${t.id}) by Tech #${2800+Math.floor(Math.random()*400)}`);
+  renderToolList();renderHangar();hideHelper('helper-checkout');
+}
+function returnTool(){
+  const t=tools[selectedTool];
+  if(t.status==='in')return;
+  t.status='in';t.x=0;t.y=0;
+  addLog(`<span class="log-action">RETURNED</span> ${t.name} (${t.id})`);
+  renderToolList();renderHangar();
+}
+
+// Hangar Canvas
+const hCanvas=document.getElementById('hangarCanvas');
+const hCtx=hCanvas.getContext('2d');
+function renderHangar(){
+  const w=hCanvas.width,h=hCanvas.height;
+  hCtx.clearRect(0,0,w,h);
+  // Background
+  hCtx.fillStyle='#0A0F1F';hCtx.fillRect(0,0,w,h);
+  // Grid
+  hCtx.strokeStyle='rgba(59,130,246,0.05)';hCtx.lineWidth=1;
+  for(let x=0;x<w;x+=40){hCtx.beginPath();hCtx.moveTo(x,0);hCtx.lineTo(x,h);hCtx.stroke();}
+  for(let y=0;y<h;y+=40){hCtx.beginPath();hCtx.moveTo(0,y);hCtx.lineTo(w,y);hCtx.stroke();}
+  // Aircraft outline
+  hCtx.strokeStyle='rgba(59,130,246,0.2)';hCtx.lineWidth=1.5;hCtx.setLineDash([6,4]);
+  hCtx.beginPath();hCtx.ellipse(280,215,180,90,0,0,Math.PI*2);hCtx.stroke();
+  hCtx.setLineDash([]);
+  hCtx.fillStyle='rgba(59,130,246,0.06)';hCtx.beginPath();hCtx.ellipse(280,215,180,90,0,0,Math.PI*2);hCtx.fill();
+  hCtx.fillStyle='#3B82F6';hCtx.font='10px Inter';hCtx.textAlign='center';hCtx.fillText('AIRCRAFT TS-108',280,135);
+  // Tool crib area
+  hCtx.strokeStyle='rgba(16,185,129,0.3)';hCtx.lineWidth=1;hCtx.setLineDash([4,3]);
+  hCtx.strokeRect(10,360,160,60);hCtx.setLineDash([]);
+  hCtx.fillStyle='#10B981';hCtx.font='9px Inter';hCtx.textAlign='left';hCtx.fillText('TOOL CRIB',20,378);
+  // UWB Anchors
+  const anchors=[[20,20],[w-20,20],[20,h-20],[w-20,h-20],[w/2,15]];
+  anchors.forEach(([ax,ay])=>{hCtx.fillStyle='#D4622B';hCtx.beginPath();hCtx.arc(ax,ay,4,0,Math.PI*2);hCtx.fill();hCtx.fillStyle='rgba(212,98,43,0.2)';hCtx.beginPath();hCtx.arc(ax,ay,12,0,Math.PI*2);hCtx.fill();});
+  hCtx.fillStyle='#D4622B';hCtx.font='8px Inter';hCtx.textAlign='left';hCtx.fillText('UWB ANCHOR',30,18);
+  // Tools
+  tools.forEach(t=>{
+    if(t.status==='in')return;
+    // Pulsing glow
+    const pulse=0.5+0.5*Math.sin(Date.now()/500);
+    hCtx.fillStyle=t.color+'33';hCtx.beginPath();hCtx.arc(t.x,t.y,14+pulse*4,0,Math.PI*2);hCtx.fill();
+    hCtx.fillStyle=t.color;hCtx.beginPath();hCtx.arc(t.x,t.y,5,0,Math.PI*2);hCtx.fill();
+    hCtx.fillStyle=t.color;hCtx.font='bold 9px Inter';hCtx.textAlign='center';hCtx.fillText(t.id,t.x,t.y-12);
+    hCtx.fillStyle='#8892A8';hCtx.font='8px Inter';hCtx.fillText(t.name,t.x,t.y+18);
+  });
+}
+
+// Animate tools slightly
+function animateTools(){
+  tools.forEach(t=>{
+    if(t.status!=='in'){
+      t.x+=Math.sin(Date.now()/2000+tools.indexOf(t))*0.3;
+      t.y+=Math.cos(Date.now()/2500+tools.indexOf(t))*0.2;
+    }
+  });
+  renderHangar();
+  requestAnimationFrame(animateTools);
+}
+renderToolList();renderHangar();animateTools();
+
+// ============ MODULE 2: BOUNDARY DETECTION ============
+let toolsEntered=0,toolsExited=0;
+const toolNames=['T-2041 Torque Wrench','S-0892 Screwdriver','W-0344 Box Wrench','P-0223 Pliers','A-0017 Allen Key'];
+let detAnimating=false;
+
+function updateCounts(){
+  document.getElementById('countIn').textContent=toolsEntered;
+  document.getElementById('countOut').textContent=toolsExited;
+  const inside=toolsEntered-toolsExited;
+  document.getElementById('countInside').textContent=inside;
+  document.getElementById('countInside').style.color=inside>0?'var(--red)':'var(--green)';
+}
+
+function simToolEnter(){
+  if(detAnimating)return;detAnimating=true;
+  hideHelper('helper-detect');
+  const toolName=toolNames[toolsEntered%toolNames.length];
+  const mt=document.getElementById('movingTool');
+  const label=document.getElementById('movingToolLabel');
+  const dz=document.getElementById('detectionZone');
+  label.textContent=toolName.split(' ')[0];
+  // Animate tool moving in from left
+  let progress=0;
+  mt.setAttribute('opacity','1');
+  dz.setAttribute('opacity','0');
+  const anim=setInterval(()=>{
+    progress+=0.02;
+    const px=60+progress*250;
+    const py=220+Math.sin(progress*3)*15;
+    mt.setAttribute('transform',`translate(${px},${py})`);
+    if(progress>0.3&&progress<0.5){
+      dz.setAttribute('opacity','1');
+    }
+    if(progress>=1){
+      clearInterval(anim);
+      mt.setAttribute('opacity','0');
+      dz.setAttribute('opacity','0');
+      toolsEntered++;updateCounts();
+      addLog(`<span class="log-action">ENTRY</span> ${toolName} entered via Panel 47L`);
+      detAnimating=false;
+    }
+  },30);
+}
+function simToolExit(){
+  if(detAnimating||toolsEntered<=toolsExited)return;detAnimating=true;
+  const toolName=toolNames[toolsExited%toolNames.length];
+  const mt=document.getElementById('movingTool');
+  const label=document.getElementById('movingToolLabel');
+  label.textContent=toolName.split(' ')[0];
+  let progress=0;
+  mt.setAttribute('opacity','1');
+  const anim=setInterval(()=>{
+    progress+=0.02;
+    const px=300-progress*250;
+    const py=220+Math.sin(progress*3)*15;
+    mt.setAttribute('transform',`translate(${px},${py})`);
+    if(progress>=1){
+      clearInterval(anim);
+      mt.setAttribute('opacity','0');
+      toolsExited++;updateCounts();
+      addLog(`<span class="log-action">EXIT</span> ${toolName} exited via Panel 47L`);
+      detAnimating=false;
+    }
+  },30);
+}
+
+function runClearanceCheck(){
+  const inside=toolsEntered-toolsExited;
+  const gate=document.getElementById('clearanceGate');
+  const icon=document.getElementById('clearanceIcon');
+  const text=document.getElementById('clearanceText');
+  if(inside===0&&toolsEntered>0){
+    gate.className='clearance-gate clear';
+    icon.innerHTML='&#10004;';icon.style.color='var(--green)';
+    text.textContent='CLEARED -- 100% tool accounting verified. Aircraft TS-108 approved for flight.';
+    text.style.color='var(--green)';
+  }else if(inside>0){
+    gate.className='clearance-gate blocked';
+    icon.innerHTML='&#10006;';icon.style.color='var(--red)';
+    text.textContent=`BLOCKED -- ${inside} tool(s) still inside aircraft. Locate and retrieve before clearance.`;
+    text.style.color='var(--red)';
+  }else{
+    gate.className='clearance-gate blocked';
+    icon.innerHTML='&#9888;';icon.style.color='var(--amber)';
+    text.textContent='NO DATA -- No tool movement recorded this session.';
+    text.style.color='var(--amber)';
+  }
+}
+
+// ============ MODULE 3: FOD LOCATE ============
+const hmCanvas=document.getElementById('heatmapCanvas');
+const hmCtx=hmCanvas.getContext('2d');
+let searchActive=false;
+
+function renderAircraftCross(){
+  const w=hmCanvas.width,h=hmCanvas.height;
+  hmCtx.clearRect(0,0,w,h);
+  hmCtx.fillStyle='#0A0F1F';hmCtx.fillRect(0,0,w,h);
+  // Grid
+  hmCtx.strokeStyle='rgba(59,130,246,0.04)';hmCtx.lineWidth=1;
+  for(let x=0;x<w;x+=30){hmCtx.beginPath();hmCtx.moveTo(x,0);hmCtx.lineTo(x,h);hmCtx.stroke();}
+  for(let y=0;y<h;y+=30){hmCtx.beginPath();hmCtx.moveTo(0,y);hmCtx.lineTo(w,y);hmCtx.stroke();}
+  // Aircraft top-down view
+  hmCtx.strokeStyle='rgba(59,130,246,0.3)';hmCtx.lineWidth=1.5;
+  // Fuselage
+  hmCtx.beginPath();hmCtx.moveTo(280,40);
+  hmCtx.bezierCurveTo(320,40,380,60,400,100);
+  hmCtx.lineTo(420,350);hmCtx.bezierCurveTo(400,400,320,420,280,420);
+  hmCtx.bezierCurveTo(240,420,160,400,140,350);
+  hmCtx.lineTo(120,100);hmCtx.bezierCurveTo(180,60,240,40,280,40);
+  hmCtx.stroke();
+  hmCtx.fillStyle='rgba(59,130,246,0.03)';hmCtx.fill();
+  // Wings
+  hmCtx.strokeStyle='rgba(59,130,246,0.2)';
+  hmCtx.beginPath();hmCtx.moveTo(140,180);hmCtx.lineTo(30,220);hmCtx.lineTo(40,250);hmCtx.lineTo(155,220);hmCtx.stroke();
+  hmCtx.beginPath();hmCtx.moveTo(420,180);hmCtx.lineTo(530,220);hmCtx.lineTo(520,250);hmCtx.lineTo(405,220);hmCtx.stroke();
+  // Frame lines
+  hmCtx.strokeStyle='rgba(59,130,246,0.08)';hmCtx.setLineDash([3,3]);
+  for(let y=80;y<400;y+=40){hmCtx.beginPath();hmCtx.moveTo(130,y);hmCtx.lineTo(430,y);hmCtx.stroke();}
+  hmCtx.setLineDash([]);
+  // Labels
+  hmCtx.fillStyle='#3B82F6';hmCtx.font='9px Inter';hmCtx.textAlign='center';
+  hmCtx.fillText('NOSE',280,35);hmCtx.fillText('TAIL',280,438);
+  hmCtx.fillStyle='#4B5563';hmCtx.font='8px Inter';
+  for(let i=0;i<8;i++){hmCtx.fillText(`FR-${i+8}`,128,95+i*40);}
+  // Panel labels
+  hmCtx.fillStyle='rgba(0,217,166,0.5)';hmCtx.font='8px Inter';
+  hmCtx.fillText('Panel 47L',145,165);hmCtx.fillText('Panel 12R',415,165);
+  hmCtx.fillText('Belly Hatch',280,380);
+}
+renderAircraftCross();
+
+function startSearch(type){
+  if(searchActive)return;searchActive=true;
+  hideHelper('helper-locate');
+  // Reset all
+  document.querySelectorAll('.search-method').forEach(el=>el.classList.remove('active'));
+  document.getElementById('sm-'+type).classList.add('active');
+  document.getElementById('searchResult').style.display='none';
+  const statusEl=document.getElementById('sm-'+type+'-status');
+
+  const scenarios={
+    heatmap:{
+      steps:['Running Monte Carlo simulation (10,000 trajectories)...','Generating probability heatmap on 3D model...','Red zones identified: FR-12 lower stringer bay...','Deploying AI-assisted portable X-ray...','Foreign object detected at FR-12, 23cm from panel edge'],
+      result:'1.5mm drill bit located in lower stringer bay behind Frame 12, 23cm from panel edge. Method: Probability Heatmap + AI X-ray.',
+      time:'Search time: 12 minutes (vs. 2-4 hours manual)',
+      hotspots:[{x:200,y:235,r:50,intensity:0.9},{x:220,y:280,r:35,intensity:0.7},{x:180,y:200,r:40,intensity:0.5},{x:250,y:310,r:30,intensity:0.3}]
+    },
+    rfid:{
+      steps:['Querying RFID tag: XS-E200-3412-8F01...','Handheld RFID reader sweep initiated...','Signal detected near Panel 47L...','Signal strength increasing... converging...','Tag read at 30cm: Allen Key A-0017 located'],
+      result:'8mm Allen Key located inside aircraft at Station 12, behind Panel 47L. Method: Handheld RFID signal gradient.',
+      time:'Search time: 6 minutes',
+      hotspots:[{x:160,y:175,r:45,intensity:0.8},{x:175,y:190,r:25,intensity:0.95}]
+    },
+    xray:{
+      steps:['BLE coarse position: Zone 3 (2-5m radius)...','RFID handheld sweep: narrowing to Panel 12R area...','Signal peak at Station 10-11...','Fine-locate: 40cm from panel edge, below stringer'],
+      result:'150mm Screwdriver located at Station 10, below stringer, 40cm from Panel 12R edge. Method: BLE + RFID dual locate.',
+      time:'Search time: 4 minutes',
+      hotspots:[{x:390,y:200,r:40,intensity:0.85},{x:400,y:220,r:20,intensity:0.95}]
+    },
+    borescope:{
+      steps:['UWB position query: Station 8, lower left quadrant...','3D position: X=2.3m, Y=1.1m, Z=0.4m...','AR overlay generated for Quest headset...','Navigation arrow pointing to tool position...','Tool retrieved from Station 8 access panel'],
+      result:'350mm Torque Wrench located at Station 8, lower left quadrant. Retrieved via AR-guided search on Quest headset.',
+      time:'Search time: 2 minutes',
+      hotspots:[{x:240,y:160,r:35,intensity:0.95}]
+    }
+  };
+
+  const sc=scenarios[type];
+  let step=0;
+  statusEl.style.color='var(--amber)';
+  statusEl.textContent=sc.steps[0];
+
+  // Animate heatmap
+  renderAircraftCross();
+  const animateHeat=setInterval(()=>{
+    step++;
+    if(step<sc.steps.length){
+      statusEl.textContent=sc.steps[step];
+      // Draw progressive heatmap
+      const fraction=step/sc.steps.length;
+      renderAircraftCross();
+      sc.hotspots.forEach((hs,hi)=>{
+        if(hi/sc.hotspots.length<=fraction+0.3){
+          const grad=hmCtx.createRadialGradient(hs.x,hs.y,0,hs.x,hs.y,hs.r);
+          grad.addColorStop(0,`rgba(239,68,68,${hs.intensity*0.6})`);
+          grad.addColorStop(0.5,`rgba(245,158,11,${hs.intensity*0.3})`);
+          grad.addColorStop(1,'rgba(245,158,11,0)');
+          hmCtx.fillStyle=grad;hmCtx.fillRect(0,0,hmCanvas.width,hmCanvas.height);
+        }
+      });
+    }else{
+      clearInterval(animateHeat);
+      statusEl.textContent='';
+      statusEl.style.color='var(--green)';
+      statusEl.textContent='&#10004; LOCATED';
+      // Final render with found marker
+      renderAircraftCross();
+      sc.hotspots.forEach(hs=>{
+        const grad=hmCtx.createRadialGradient(hs.x,hs.y,0,hs.x,hs.y,hs.r);
+        grad.addColorStop(0,`rgba(239,68,68,${hs.intensity*0.6})`);
+        grad.addColorStop(0.5,`rgba(245,158,11,${hs.intensity*0.3})`);
+        grad.addColorStop(1,'rgba(245,158,11,0)');
+        hmCtx.fillStyle=grad;hmCtx.fillRect(0,0,hmCanvas.width,hmCanvas.height);
+      });
+      // Found marker
+      const last=sc.hotspots[sc.hotspots.length-1];
+      hmCtx.strokeStyle='#10B981';hmCtx.lineWidth=2;
+      hmCtx.beginPath();hmCtx.arc(last.x,last.y,15,0,Math.PI*2);hmCtx.stroke();
+      hmCtx.beginPath();hmCtx.moveTo(last.x-8,last.y);hmCtx.lineTo(last.x-2,last.y+6);hmCtx.lineTo(last.x+8,last.y-6);hmCtx.strokeStyle='#10B981';hmCtx.lineWidth=3;hmCtx.stroke();
+      hmCtx.fillStyle='#10B981';hmCtx.font='bold 10px Inter';hmCtx.textAlign='center';
+      hmCtx.fillText('FOUND',last.x,last.y+28);
+
+      document.getElementById('searchResult').style.display='block';
+      document.getElementById('searchResultText').textContent=sc.result;
+      document.getElementById('searchResultTime').textContent=sc.time;
+      searchActive=false;
+    }
+  },1200);
+}
+
+// ============ MODULE 4: INTELLIGENCE ============
+const queries=[
+  {q:'Show all tools for aircraft TS-108',response:`<div><b>Aircraft TS-108 &mdash; Tool Status</b></div><div style="margin-top:8px;font-size:11px;"><div>&#9632; T-2041 Torque Wrench &mdash; <span style="color:#10B981;">Crib</span> &mdash; Last used 14:23</div><div>&#9632; S-0892 Screwdriver #5 &mdash; <span style="color:#F59E0B;">Tech #2847</span> &mdash; Panel 47L entry 13:47</div><div>&#9632; W-0344 Box Wrench &mdash; <span style="color:#10B981;">Crib</span></div><div>&#9632; K-047 Consumable Kit &mdash; <span style="color:#EF4444;">PENDING RETURN</span></div></div><div class="alert-card warning" style="margin-top:8px;">&#9888; Kit K-047 has been out for 4h 12m. Average return time: 2h 30m. Escalation in 48 minutes.</div>`},
+  {q:'Assess FOD risk for Bay 3',response:`<div><b>FOD Risk Assessment &mdash; Bay 3</b></div><div style="margin-top:8px;">Current score: <b style="color:#F59E0B;">34/100 (MEDIUM)</b></div><div class="alert-card warning" style="margin-top:8px;">Night shift (Bay 3) has <b>3.2x</b> the average tool dwell time compared to day shift. Pattern detected over last 14 shifts.</div><div class="alert-card danger" style="margin-top:6px;">Kit K-047 overdue. Contains 24x M4 screws &mdash; highest FOD risk category for engine bay work.</div><div style="margin-top:8px;font-size:11px;">Recommendation: Schedule additional tool accounting checkpoint at shift midpoint. Consider tool-specific training for night crew.</div>`},
+  {q:'Generate shift handover report',response:`<div><b>Shift Handover &mdash; Bay 3, Aircraft TS-108</b></div><div style="margin-top:8px;font-family:monospace;font-size:10px;line-height:1.7;background:rgba(30,38,66,0.5);padding:10px;border-radius:6px;">Date: 2026-04-27, Shift: Day<br/>Supervisor: Badge #1204<br/><br/>TOOL ACCOUNTING:<br/>  Issued: 47 | Returned: 45<br/>  With techs: 2 (T-2041, S-0892)<br/>  Aircraft boundary: 0 inside &#10004;<br/><br/>CONSUMABLE KITS:<br/>  Issued: 3 | Complete: 2<br/>  K-047: PENDING &#9888;<br/><br/>STATUS: &#9888; 2 tools + 1 kit outstanding</div>`},
+  {q:'Show anomaly alerts',response:`<div><b>Active Anomalies &mdash; Last 24h</b></div><div class="alert-card danger" style="margin-top:8px;">&#9679; <b>DWELL ANOMALY</b>: Torque wrench T-2041 was inside aircraft zone for 47 min (avg: 12 min) at 09:14 today. Tech #2847.</div><div class="alert-card warning" style="margin-top:6px;">&#9679; <b>PATTERN</b>: Bay 3 night shift has 3 tool-not-returned incidents this week (vs. 0 for day shift).</div><div class="alert-card success" style="margin-top:6px;">&#9679; <b>RESOLVED</b>: Allen key A-0017 was located via RFID sweep after 8-min search. Logged for probability model training.</div><div style="margin-top:8px;font-size:11px;">Anomaly detection powered by historical pattern analysis across 847 tracked tool sessions.</div>`}
+];
+
+function askQuery(idx){
+  hideHelper('helper-intel');
+  const chatEl=document.getElementById('chatMessages');
+  let q;
+  if(idx===-1){
+    const input=document.getElementById('chatInputField');
+    q=input.value.trim();if(!q)return;input.value='';
+  }else{
+    q=queries[idx].q;
+  }
+  // User message
+  const userMsg=document.createElement('div');
+  userMsg.className='chat-msg user';userMsg.textContent=q;
+  chatEl.appendChild(userMsg);chatEl.scrollTop=chatEl.scrollHeight;
+  // System response
+  setTimeout(()=>{
+    const sysMsg=document.createElement('div');
+    sysMsg.className='chat-msg system';
+    if(idx>=0&&idx<queries.length){
+      sysMsg.innerHTML=queries[idx].response;
+    }else{
+      sysMsg.innerHTML=`<div>Processing: "${q}"</div><div style="margin-top:6px;font-size:11px;color:var(--text-muted);">PRAHARI can answer queries about tool status, FOD risk, shift reports, anomalies, and historical patterns. Try the suggested queries above for a full demo.</div>`;
+    }
+    chatEl.appendChild(sysMsg);chatEl.scrollTop=chatEl.scrollHeight;
+    // Update risk score randomly for effect
+    const newRisk=25+Math.floor(Math.random()*35);
+    document.getElementById('riskScore').textContent=newRisk;
+    document.getElementById('riskFill').style.width=newRisk+'%';
+  },800);
+}
+
+// Dwell time chart
+function buildDwellChart(){
+  const data=[{label:'Torque',val:12},{label:'Drill',val:8},{label:'Screwdr',val:22},{label:'Wrench',val:15},{label:'Pliers',val:9},{label:'Allen',val:31}];
+  const max=Math.max(...data.map(d=>d.val));
+  const el=document.getElementById('dwellChart');
+  el.innerHTML=`<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+    ${data.map((d,i)=>{
+      const bw=36,gap=14,x=i*(bw+gap)+10,bh=(d.val/max)*80,y=100-bh;
+      const c=d.val>20?'#EF4444':d.val>12?'#F59E0B':'#10B981';
+      return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="${c}" rx="3" opacity="0.8"/>
+              <text x="${x+bw/2}" y="${y-5}" fill="${c}" font-size="9" text-anchor="middle" font-family="Inter" font-weight="700">${d.val}m</text>
+              <text x="${x+bw/2}" y="115" fill="#4B5563" font-size="7" text-anchor="middle" font-family="Inter">${d.label}</text>`;
+    }).join('')}
+    <line x1="5" y1="100" x2="295" y2="100" stroke="#1A2035" stroke-width="1"/>
+    <text x="150" y="8" fill="#4B5563" font-size="8" text-anchor="middle" font-family="Inter">Avg Dwell Time (minutes) &mdash; Bay 3</text>
+  </svg>`;
+}
+buildDwellChart();
+
+// Smooth scroll for nav
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});});});
+</script>
+</body>
+</html>
